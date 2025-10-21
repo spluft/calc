@@ -1,10 +1,9 @@
 package ru.study.calc.autotest
 
 import io.kotest.core.spec.style.FreeSpec
+import io.kotest.data.row
 import io.kotest.matchers.shouldBe
-import io.kotest.property.Arb
-import io.kotest.property.arbitrary.int
-import io.kotest.property.arbitrary.next
+import io.kotest.property.forAll
 import ru.study.calc.Calc
 import ru.study.calc.FirstValue
 import ru.study.calc.ResultValue
@@ -12,38 +11,39 @@ import ru.study.calc.SecondValue
 
 class PositiveSpec: FreeSpec() {
     init {
-        "Сценарий: Сложение" - {
-            lateinit var a: FirstValue
-            lateinit var b: SecondValue
-            "Подготовка данных" {
-                a = FirstValue(value = Arb.int().next())
-                b = SecondValue(value = Arb.int().next())
-            }
+        lateinit var factoryTestData: TestDataFactory
 
-            lateinit var result: ResultValue
-            "Выполнение целевого метода" {
-                result = Calc().add(a, b)
-            }
+        forAll(
+            row(factoryTestData.createFirstValue(), factoryTestData.createSecondValue()),
+            row(factoryTestData.createFirstValue(), factoryTestData.createSecondValue()),
+            row(factoryTestData.createFirstValue(), factoryTestData.createSecondValue())
+        ) { firstValue: FirstValue, secondValue: SecondValue ->
+            "Сценарий: Сложение со значниями: ${firstValue.value} и ${secondValue.value}" - {
+                lateinit var result: ResultValue
+                "Выполнение целевого метода" {
+                    result = Calc().add(firstValue, secondValue)
+                }
 
-            "Проверка" {
-                val expectedValue = a.value + b .value
-                result.value shouldBe expectedValue
+                "Проверка" {
+                    val expectedValue = firstValue.value + secondValue.value
+                    result.value shouldBe expectedValue
+                }
             }
         }
 
         "Сценарий: Вычитание" - {
-            lateinit var a: FirstValue
-            lateinit var b: SecondValue
+            lateinit var firstValue: FirstValue
+            lateinit var secondValue: SecondValue
             "Подготовка данных" {
-                a = FirstValue(value = Arb.int().next())
-                b = SecondValue(value = Arb.int().next())
+                firstValue = FirstValue(value = factoryTestData.createRandomValue())
+                secondValue = SecondValue(value = factoryTestData.createRandomValue())
             }
             lateinit var result: ResultValue
             "Выполнение целевого метода" {
-                result = Calc().substract(a, b)
+                result = Calc().substract(firstValue, secondValue)
             }
             "Проверка" {
-                val expectedValue = a.value - b .value
+                val expectedValue = firstValue.value - secondValue.value
                 result.value shouldBe expectedValue
             }
         }
